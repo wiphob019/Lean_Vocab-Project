@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f0e6">
+<script>
+/* ตั้งธีมก่อนวาดหน้า (กันภาพกะพริบ): ใช้ค่าที่เคยเลือกไว้ ไม่มีก็ตามระบบ — ปุ่มสลับธีมอยู่ใน js/app.js */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('leanvocab-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', t === 'dark' ? '#14161c' : '#f5f0e6');
+})();
+</script>
+<title>Lean_Vocab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23c8452d'/%3E%3Ctext x='32' y='48' font-size='42' font-weight='700' text-anchor='middle' fill='white' font-family='sans-serif'%3E漢%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- คันจิลอยพื้นหลัง (js/fx.js เติมให้) -->
+<div class="bg" id="bg" aria-hidden="true"></div>
+
+<main class="app">
+
+  <!-- ปุ่มสลับโหมดสว่าง/มืด (js/app.js; เห็นเฉพาะหน้าหลักกับหน้าเลือกรอบ) -->
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="สลับเป็นโหมดมืด" title="สลับเป็นโหมดมืด">
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+
+  <!-- หน้าหลัก: เลือกระดับ -->
+  <section id="screen-home" hidden>
+    <div class="hero">
+      <h1 class="jp">Lean<b>_Vocab</b></h1>
+      <p>ทายคำอ่านคันจิ JLPT N5 – N3</p>
+      <div class="rule" aria-hidden="true"><i></i><span class="hanko" lang="ja">学</span><i></i></div>
+    </div>
+    <h2 class="step">เลือกระดับความยาก</h2>
+    <div class="level-grid" id="levelGrid"></div>
+    <p class="foot"><a href="credits.html">เครดิต</a></p>
+  </section>
+
+  <!-- เลือกจำนวนรอบ -->
+  <section id="screen-rounds" hidden>
+    <div class="hero">
+      <h1 class="jp">Lean<b>_Vocab</b></h1>
+      <p>ระดับ <b id="roundsLevel"></b></p>
+    </div>
+    <h2 class="step">เลือกจำนวนรอบ</h2>
+    <div class="rounds-grid" id="roundsGrid"></div>
+    <p class="center"><button class="link-btn" id="roundsBack">← กลับหน้าหลัก</button></p>
+  </section>
+
+  <!-- เล่น -->
+  <section id="screen-quiz" hidden>
+    <div class="quiz-top">
+      <span><span class="pill" id="qLevel"></span> <button class="link-btn" id="quitBtn">← หน้าหลัก</button></span>
+      <span class="stat">ข้อ <b id="qNo"></b> / <span id="qTotal"></span> · ถูก <b id="qScore"></b></span>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="qBarWrap"><i id="qBar"></i></div>
+
+    <div class="q-card" id="qCard">
+      <div class="q-kanji"><span id="qKanji" lang="ja"></span></div>
+      <div class="q-th" id="qTh"></div>
+      <div class="q-en" id="qEn"></div>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback">
+      <button type="button" class="timer" id="timer" hidden title="แตะเพื่อไปข้อถัดไป" aria-label="นับถอยหลังไปข้อถัดไป แตะเพื่อข้าม">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="trk" cx="18" cy="18" r="16"/><circle class="ring" id="timerRing" cx="18" cy="18" r="16"/></svg>
+        <b id="timerNum">10</b>
+      </button>
+      <span class="fb-text" id="fbText" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- ผล + เฉลย -->
+  <section id="screen-result" hidden>
+    <div class="score-card" id="scoreCard">
+      <div class="gauge">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-trk" cx="60" cy="60" r="52"/><circle class="g-ring" id="gaugeRing" cx="60" cy="60" r="52"/></svg>
+        <div class="big"><span id="rScore"></span><small> / <span id="rTotal"></span></small></div>
+      </div>
+      <div class="meta" id="rMeta"></div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" data-go="home">กลับหน้าหลัก</button>
+      <button class="btn" data-go="again">เล่นอีกครั้ง</button>
+    </div>
+    <h2 class="sec">เฉลยทั้งหมด</h2>
+    <ol class="review" id="review"></ol>
+    <div class="actions">
+      <button class="btn ghost" data-go="home">กลับหน้าหลัก</button>
+      <button class="btn" data-go="again">เล่นอีกครั้ง</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ลำดับสำคัญ: ข้อมูล → เสียง → เอฟเฟกต์ → ตัวเกม -->
+<script src="data/vocab.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
